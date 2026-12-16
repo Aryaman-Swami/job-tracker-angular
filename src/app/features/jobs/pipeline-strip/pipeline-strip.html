@@ -1,0 +1,41 @@
+<div
+  class="pipeline"
+  role="tablist"
+  tabindex="-1"
+  aria-label="Application stage"
+  #ind="appIndicator"
+  appIndicator='[aria-selected="true"]'
+  [indicatorDep]="indicatorDep()"
+  (keydown)="onKeyDown($event)"
+>
+  @for (tab of tabs; track tab[0]) {
+    @let n = counts().get(tab[0]) ?? null;
+    @let selected = status() === tab[0];
+    <button
+      type="button"
+      role="tab"
+      class="stage"
+      [attr.aria-selected]="selected"
+      [attr.tabindex]="selected ? 0 : -1"
+      [attr.title]="n == null && !loading() ? 'Select All stages to count this stage' : null"
+      (click)="statusChange.emit(tab[0])"
+    >
+      <span class="stage-label">{{ tab[1] }}</span>
+      @if (loading()) {
+        <span class="stage-count"><span class="skeleton"></span></span>
+      } @else if (n == null) {
+        <span class="stage-count unknown">-</span>
+      } @else {
+        <span class="stage-count" [class.zero]="n === 0">{{ n }}</span>
+      }
+    </button>
+  }
+  @if (ind.rect(); as bar) {
+    <span
+      class="pipeline-bar"
+      aria-hidden="true"
+      [style.width.px]="bar.w"
+      [style.transform]="'translateX(' + bar.x + 'px)'"
+    ></span>
+  }
+</div>

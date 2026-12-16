@@ -1,0 +1,40 @@
+<button
+  type="button"
+  class="job-row"
+  [attr.data-id]="job().id"
+  [attr.aria-current]="selected() ? 'true' : null"
+  (click)="select.emit(job())"
+>
+  <span class="job-line">
+    <span class="job-company truncate">{{ job().company }}</span>
+    @if (job().job_ref_id) {
+      <span class="job-ref mono truncate">#{{ job().job_ref_id }}</span>
+    }
+    @if (when()) {
+      <span class="job-when" [attr.title]="posted()?.title ?? null">{{ when() }}</span>
+    }
+  </span>
+  <span class="job-line">
+    <span class="job-role truncate">{{ job().role || '-' }}</span>
+    <span class="job-source">{{ source() }}</span>
+    @if (tailoring()) {
+      <span class="job-busy"><span class="spinner" aria-hidden="true"></span>Tailoring…</span>
+    } @else {
+      <span [class]="pillClass()">{{ statusText() }}</span>
+    }
+    <span
+      class="job-match"
+      [attr.title]="
+        job().ats_score != null
+          ? 'Match score ' + job().ats_score + ' of 100'
+          : 'No match score yet'
+      "
+    >
+      @if (job().ats_score != null) {
+        Match {{ job().ats_score }}
+      } @else {
+        <span class="dash" aria-label="No match score">-</span>
+      }
+    </span>
+  </span>
+</button>

@@ -1,0 +1,42 @@
+<details class="disclosure">
+  <summary>PDF parse check</summary>
+  <div class="disclosure-body">
+    <p class="muted">
+      Reads the compiled PDF's text layer the way an ATS parser does. No Claude call.
+    </p>
+    <div>
+      <button
+        type="button"
+        class="btn"
+        (click)="run()"
+        [disabled]="loading()"
+        [attr.aria-busy]="loading()"
+      >
+        @if (loading()) {
+          <span class="spinner" aria-hidden="true"></span>
+        }
+        {{ loading() ? 'Checking…' : result() ? 'Re-run' : 'Check PDF' }}
+      </button>
+    </div>
+    @if (error()) {
+      <p class="error-line" role="alert">{{ error() }}</p>
+    }
+    @if (result(); as r) {
+      <p>
+        <strong>{{
+          r.passed ? 'A parser reads this resume correctly.' : 'A parser may misread this resume.'
+        }}</strong>
+      </p>
+      <ul>
+        @for (c of r.checks ?? []; track c.name) {
+          <li>
+            {{ c.ok ? '✓' : '✗' }} {{ c.name }}: <span class="muted">{{ c.detail }}</span>
+          </li>
+        }
+      </ul>
+      @if (lost().length > 0) {
+        <p>Scored as matched but not found in the PDF text: {{ lost().join(', ') }}</p>
+      }
+    }
+  </div>
+</details>

@@ -1,0 +1,126 @@
+@if (open()) {
+  <div class="modal" role="presentation" (click)="onBackdrop($event)">
+    <div
+      class="modal-box pdf"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pdf-title"
+      tabindex="-1"
+      [appDialog]="open()"
+      (dialogClose)="close.emit()"
+    >
+      <div class="modal-head">
+        <div class="truncate">
+          <h2 id="pdf-title" class="truncate">{{ heading() }}</h2>
+          @if (filename()) {
+            <p class="sub mono truncate">{{ filename() }}</p>
+          }
+        </div>
+        <div class="actions">
+          @if (!compact()) {
+            <button type="button" class="btn ghost" (click)="openTab()" [disabled]="!objectUrl()">
+              Open in new tab
+            </button>
+            <button
+              type="button"
+              class="btn primary"
+              (click)="download()"
+              [disabled]="!objectUrl()"
+              data-autofocus
+            >
+              Download PDF
+            </button>
+          }
+          <button
+            type="button"
+            class="btn ghost icon-btn"
+            aria-label="Close"
+            (click)="close.emit()"
+          >
+            &times;
+          </button>
+        </div>
+      </div>
+
+      @if (compact()) {
+        <div class="pdf-tabs" role="tablist" aria-label="Resume view">
+          <button
+            type="button"
+            role="tab"
+            class="pdf-tab"
+            [attr.aria-selected]="tab() === 'preview'"
+            (click)="tab.set('preview')"
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="pdf-tab"
+            [attr.aria-selected]="tab() === 'latex'"
+            (click)="tab.set('latex')"
+          >
+            LaTeX
+          </button>
+        </div>
+      }
+      @if (error()) {
+        <div class="modal-error">
+          <p class="error-line" role="alert">{{ error() }}</p>
+        </div>
+      }
+
+      <div class="pdf-body">
+        <div class="pdf-pane" [hidden]="!showPreview()">
+          <div class="pdf-frame-wrap">
+            @if (safeUrl(); as src) {
+              <iframe class="pdf-frame" title="Resume PDF preview" [src]="src"></iframe>
+            } @else {
+              <div class="pdf-state">Rendering PDF…</div>
+            }
+          </div>
+        </div>
+        <div class="pdf-pane" [hidden]="!showLatex()">
+          <div class="pdf-pane-head">
+            <span>LaTeX source</span>
+            @if (jobId()) {
+              <button
+                type="button"
+                class="btn ghost"
+                (click)="saveAndRecompile()"
+                [disabled]="saveState() === 'saving'"
+                aria-live="polite"
+              >
+                {{
+                  saveState() === 'saving'
+                    ? 'Saving…'
+                    : saveState() === 'saved'
+                      ? 'Saved'
+                      : 'Save and recompile'
+                }}
+              </button>
+            }
+          </div>
+          <label for="pdf-latex" class="sr-only">LaTeX source</label>
+          <textarea
+            id="pdf-latex"
+            class="control code pdf-latex"
+            spellcheck="false"
+            [formControl]="latex"
+          ></textarea>
+        </div>
+      </div>
+
+      @if (compact()) {
+        <div class="modal-foot">
+          <button type="button" class="btn" (click)="openTab()" [disabled]="!objectUrl()">
+            Open in new tab
+          </button>
+          <button type="button" class="btn primary" (click)="download()" [disabled]="!objectUrl()">
+            Download PDF
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}

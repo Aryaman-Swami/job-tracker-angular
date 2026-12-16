@@ -1,0 +1,52 @@
+<header class="topbar">
+  <app-mark />
+  <span class="brand-name">Job Tracker</span>
+  <button type="button" class="btn" [class.primary]="addPrimary()" (click)="add.emit()">
+    Add job
+  </button>
+  <button
+    type="button"
+    class="btn ghost"
+    [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="dialog"
+    (click)="menuOpen.set(true)"
+  >
+    Menu
+  </button>
+
+  @if (menuOpen()) {
+    <div
+      class="sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      tabindex="-1"
+      [appDialog]="true"
+      (dialogClose)="close()"
+    >
+      <div class="sheet-head">
+        <div class="brand">
+          <app-mark />
+          <div>
+            <div class="brand-name">Job Tracker</div>
+            <div class="brand-scope">Personal workspace</div>
+          </div>
+        </div>
+        <button type="button" class="btn ghost" (click)="close()">Close</button>
+      </div>
+      <app-sidebar
+        [sheet]="true"
+        [view]="view()"
+        [toAsk]="toAsk()"
+        [needsReferral]="needsReferral()"
+        [syncState]="syncState()"
+        [lastSynced]="lastSynced()"
+        (navigate)="onNavigate($event)"
+        (resume)="onResume()"
+        (toggleNeedsReferral)="toggleNeedsReferral.emit()"
+        (sync)="sync.emit()"
+        (logout)="onLogout()"
+      />
+    </div>
+  }
+</header>

@@ -1,0 +1,42 @@
+<div class="list-tools">
+  <div class="list-tools-row">
+    <div class="search-wrap">
+      <label for="job-search" class="sr-only">Search by company</label>
+      <input
+        id="job-search"
+        #searchInput
+        class="control"
+        type="search"
+        placeholder="Search by company"
+        autocomplete="off"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+      @if (search()) {
+        <button
+          type="button"
+          class="btn ghost icon-btn clear"
+          aria-label="Clear search"
+          (click)="clear()"
+        >
+          &times;
+        </button>
+      }
+    </div>
+    <label for="job-sort" class="sr-only">Sort jobs</label>
+    <select id="job-sort" class="control sort" [value]="sort()" (change)="onSort($event)">
+      <option value="added_desc" [selected]="sort() === 'added_desc'">Newest added</option>
+      <option value="posted_desc" [selected]="sort() === 'posted_desc'">Recently posted</option>
+      <option value="posted_asc" [selected]="sort() === 'posted_asc'">Oldest posted</option>
+    </select>
+  </div>
+  <div class="count-line" aria-live="polite">
+    @if (loading()) {
+      Loading jobs…
+    } @else if (term()) {
+      {{ count() }} match "{{ term() }}"
+    } @else {
+      {{ count() }} shown
+    }
+  </div>
+</div>

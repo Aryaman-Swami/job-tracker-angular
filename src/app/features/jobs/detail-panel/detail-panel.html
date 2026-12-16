@@ -1,0 +1,160 @@
+@if (job(); as j) {
+  <aside
+    class="detail"
+    [class.open]="overlay()"
+    [class.closing]="closing()"
+    [attr.aria-label]="j.company + ', open job'"
+  >
+    <div class="detail-bar">
+      <button type="button" class="btn ghost" (click)="back()">Back to jobs</button>
+      <span class="truncate">{{ j.company }}</span>
+    </div>
+
+    <section class="panel">
+      <div class="job-head-top">
+        <span
+          class="initials"
+          [style.background]="companyTint(j.company).background"
+          aria-hidden="true"
+          >{{ initials(j.company) }}</span
+        >
+        <div class="job-head-text">
+          <h2 class="job-title" #heading tabindex="-1">{{ j.company }}</h2>
+          <p class="job-sub">
+            {{ j.role || 'Role not given' }}
+            @if (posted(); as p) {
+              · {{ p.label }}
+            }
+            @if (j.source !== 'manual') {
+              on {{ sourceLabel(j.source) }}
+            }
+          </p>
+        </div>
+      </div>
+      <div class="job-actions">
+        <label class="sr-only" [attr.for]="'stage-' + j.id">Stage</label>
+        <select
+          [id]="'stage-' + j.id"
+          class="control stage-select"
+          [attr.data-status]="j.status"
+          (change)="onStatus(j, $event)"
+        >
+          @for (opt of statusOptions; track opt[0]) {
+            <option [value]="opt[0]" [selected]="opt[0] === j.status">{{ opt[1] }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          class="btn primary"
+          (click)="runTailor(j, null)"
+          [disabled]="tailoring()"
+          [attr.aria-busy]="tailoring()"
+        >
+          @if (tailoring()) {
+            <span class="spinner" aria-hidden="true"></span>
+          }
+          {{
+            tailoring() ? 'Tailoring…' : j.tailored_resume_latex ? 'Tailor again' : 'Tailor resume'
+          }}
+        </button>
+        @if (j.job_url) {
+          <a class="btn" [href]="j.job_url" target="_blank" rel="noopener noreferrer"
+            >Open posting</a
+          >
+        }
+        <button type="button" class="btn" (click)="edit.emit(j)">Edit</button>
+        <button type="button" class="btn ghost danger" (click)="delete.emit(j)">Delete</button>
+      </div>
+    </section>
+
+    <div class="detail-grid">
+      <div class="detail-main">
+        <app-ats-section
+          [jobId]="j.id"
+          [atsResult]="atsResult()"
+          [prevScore]="prevScore()"
+          [loading]="atsLoading()"
+          [error]="atsError()"
+          [tailoring]="tailoring()"
+          (run)="runAtsScore(j)"
+          (applyGaps)="runTailor(j, $event)"
+        />
+        <app-tailor-section
+          [company]="j.company"
+          [latex]="j.tailored_resume_latex"
+          [skillsMatch]="j.tailored_skills_match"
+          [note]="j._tailor_note"
+          [tailoring]="tailoring()"
+          [error]="tailorError()"
+          [pdfBusy]="pdfBusy()"
+          [pdfError]="pdfError()"
+          (retry)="runTailor(j, null)"
+          (generatePdf)="generatePdf(j, $event)"
+        />
+        <app-referral-message-section
+          [job]="j"
+          (markAsked)="statusChange.emit({ job: j, status: 'asked' })"
+        />
+        <app-linkedin-helper-section [job]="j" />
+        @if (j.description) {
+          <app-card title="Job description" [collapsible]="true" [defaultOpen]="false">
+            <button
+              cardActions
+              type="button"
+              class="btn ghost"
+              (click)="copyDescription(j)"
+              aria-live="polite"
+            >
+              {{ descCopy() }}
+            </button>
+            <pre class="well-text">{{ j.description }}</pre>
+          </app-card>
+        }
+      </div>
+
+      <section class="panel detail-side" aria-label="Details">
+        <h3>Details</h3>
+        <div class="kv">
+          @for (row of rows(); track row.label) {
+            <div class="kv-row">
+              <span class="kv-label">{{ row.label }}</span>
+              <span class="kv-value">
+                @switch (row.kind) {
+                  @case ('dash') {
+                    <span class="dash" aria-label="Not set">-</span>
+                  }
+                  @case ('muted') {
+                    <span class="muted">{{ row.value }}</span>
+                  }
+                  @case ('mono') {
+                    <span class="mono">{{ row.value }}</span>
+                  }
+                  @case ('pill') {
+                    <span class="pill warn">{{ row.value }}</span>
+                  }
+                  @case ('email') {
+                    <a [href]="row.href">{{ row.value }}</a>
+                  }
+                  @case ('link') {
+                    <a [href]="row.href" target="_blank" rel="noopener noreferrer">{{
+                      row.value
+                    }}</a>
+                  }
+                  @default {
+                    {{ row.value }}
+                  }
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </aside>
+} @else {
+  <aside class="detail" aria-label="Open job">
+    <div class="panel detail-empty">
+      <p>Choose a job to see its match score, referral message and tailored resume.</p>
+    </div>
+  </aside>
+}

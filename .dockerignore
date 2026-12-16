@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.angular
+.git
+.github
+.husky
+.vscode
+docs
+*.md
+Dockerfile
+.dockerignore
+npm-debug.log

@@ -1,0 +1,65 @@
+<div>
+  <div class="score-line">
+    <span class="score">{{ result().score }}</span>
+    <span class="score-of">/100</span>
+    @if (change() !== null) {
+      <span class="score-change" [class.up]="change()! > 0" [class.down]="change()! < 0">
+        {{ change()! > 0 ? '+' : change()! < 0 ? '−' : '' }}{{ absChange() }} from {{ prevScore() }}
+      </span>
+    }
+  </div>
+  <div class="bullet" role="img" [attr.aria-label]="'Match score ' + result().score + ' of 100'">
+    <div class="bullet-fill" [style.width.%]="clamp(result().score)"></div>
+    @if (prevScore() != null) {
+      <span class="bullet-prev" [style.left.%]="clamp(prevScore())"></span>
+    }
+  </div>
+  <div class="bullet-ends"><span>0</span><span>100</span></div>
+</div>
+
+@if (breakdownRows().length > 0) {
+  <div class="breakdown">
+    @for (row of breakdownRows(); track row.key) {
+      <div class="breakdown-row">
+        <span class="breakdown-label">{{ row.label }}</span>
+        <div class="breakdown-track">
+          <div class="breakdown-fill" [style.width.%]="clamp(row.value)"></div>
+        </div>
+        <span class="breakdown-pct">{{ row.value }}</span>
+      </div>
+    }
+  </div>
+}
+
+@if (result().matched_keywords?.length) {
+  <div>
+    <div class="kw-title">Matched keywords</div>
+    <div class="chips">
+      @for (k of result().matched_keywords; track k) {
+        <span class="chip">{{ k }}</span>
+      }
+    </div>
+  </div>
+}
+
+@if (result().missing_keywords?.length) {
+  <div>
+    <div class="kw-title">Missing keywords</div>
+    <div class="chips">
+      @for (k of result().missing_keywords; track k) {
+        <span class="chip miss">{{ k }}</span>
+      }
+    </div>
+  </div>
+}
+
+@if (result().suggestions?.length) {
+  <div>
+    <div class="kw-title">Suggestions</div>
+    <ul class="suggestions">
+      @for (s of result().suggestions; track $index) {
+        <li>{{ s }}</li>
+      }
+    </ul>
+  </div>
+}

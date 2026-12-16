@@ -1,0 +1,169 @@
+@if (open()) {
+  <div class="modal" role="presentation" (click)="onBackdrop($event)">
+    <form
+      class="modal-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="job-form-title"
+      tabindex="-1"
+      novalidate
+      [appDialog]="open()"
+      (dialogClose)="close.emit()"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+    >
+      <div class="modal-head">
+        <h2 id="job-form-title">{{ title() }}</h2>
+        <button type="button" class="btn ghost icon-btn" aria-label="Close" (click)="close.emit()">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body form-grid">
+        <div class="form-row">
+          <label class="field-label">
+            <span>Company</span>
+            <input
+              class="control"
+              type="text"
+              formControlName="company"
+              placeholder="Company name"
+              data-autofocus
+              [attr.aria-invalid]="showError('company')"
+            />
+            @if (showError('company')) {
+              <span class="error-line" role="alert">Enter the company name.</span>
+            }
+          </label>
+          <div class="field-label">
+            <label for="job-role">Role</label>
+            @if (uniqueRoles().length > 0) {
+              <select id="job-role" class="control" formControlName="roleSelect">
+                <option value="" disabled>Choose a role</option>
+                @for (r of uniqueRoles(); track r) {
+                  <option [value]="r">{{ r }}</option>
+                }
+                <option value="__new__">New role…</option>
+              </select>
+            }
+            @if (roleMode() === 'new') {
+              <input
+                [attr.id]="uniqueRoles().length ? null : 'job-role'"
+                class="control"
+                type="text"
+                formControlName="roleNew"
+                placeholder="e.g. Backend Engineer"
+                [attr.aria-label]="uniqueRoles().length ? 'New role' : null"
+              />
+            }
+            @if (submitted() && form.errors?.['roleRequired']) {
+              <span class="error-line" role="alert">Choose or enter a role.</span>
+            }
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field-label">
+            <span>Job ID</span>
+            <input
+              class="control mono"
+              type="text"
+              formControlName="jobRefId"
+              placeholder="e.g. REQ-12345"
+            />
+          </label>
+          <label class="field-label">
+            <span>Job URL</span>
+            <input
+              class="control"
+              type="url"
+              formControlName="jobUrl"
+              placeholder="https://"
+              [attr.aria-invalid]="showError('jobUrl')"
+            />
+            @if (showError('jobUrl')) {
+              <span class="error-line" role="alert">Enter a full URL starting with https://</span>
+            }
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field-label">
+            <span>Contact name</span>
+            <input
+              class="control"
+              type="text"
+              formControlName="contactName"
+              placeholder="Who could refer you"
+            />
+          </label>
+          <label class="field-label">
+            <span>Contact email</span>
+            <input
+              class="control"
+              type="email"
+              formControlName="contactEmail"
+              placeholder="name@company.com"
+              [attr.aria-invalid]="showError('contactEmail')"
+            />
+            @if (showError('contactEmail')) {
+              <span class="error-line" role="alert">Enter a valid email address.</span>
+            }
+          </label>
+        </div>
+        <label class="field-label">
+          <span>LinkedIn URL</span>
+          <input
+            class="control"
+            type="url"
+            formControlName="linkedinUrl"
+            placeholder="https://linkedin.com/in/"
+            [attr.aria-invalid]="showError('linkedinUrl')"
+          />
+          @if (showError('linkedinUrl')) {
+            <span class="error-line" role="alert">Enter a full URL starting with https://</span>
+          }
+        </label>
+        <label class="switch-row">
+          <span>Needs a referral</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="switch"
+            formControlName="needsReferral"
+            [attr.aria-checked]="form.controls.needsReferral.value"
+          />
+        </label>
+        <label class="field-label">
+          <span>Job description</span>
+          <textarea
+            class="control"
+            rows="6"
+            formControlName="description"
+            placeholder="Paste the job description"
+          ></textarea>
+        </label>
+        <label class="field-label">
+          <span>Notes</span>
+          <textarea
+            class="control"
+            rows="3"
+            formControlName="notes"
+            placeholder="Anything to remember"
+          ></textarea>
+        </label>
+        @if (error()) {
+          <p class="error-line" role="alert">{{ error() }}</p>
+        }
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" (click)="close.emit()">Cancel</button>
+        <button
+          type="submit"
+          class="btn primary"
+          [disabled]="isSaving()"
+          [attr.aria-busy]="isSaving()"
+        >
+          {{ isSaving() ? 'Saving…' : 'Save job' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

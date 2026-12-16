@@ -1,0 +1,54 @@
+<main class="login-screen">
+  <div class="panel login-card">
+    <app-mark [large]="true" />
+    <h1>Sign in to Job Tracker</h1>
+    <p class="sub">Your personal workspace for scraped and saved jobs.</p>
+    <form class="login-form" (submit)="onSubmit($event)">
+      <label class="field-label"
+        ><span>Username</span>
+        <input
+          class="control"
+          type="text"
+          autocomplete="username"
+          [value]="username()"
+          (input)="onUsername($event)"
+          required
+        />
+      </label>
+      <div class="field-label">
+        <label for="login-password">Password</label>
+        <div class="pw-wrap">
+          <input
+            id="login-password"
+            class="control"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            [value]="password()"
+            (input)="onPassword($event)"
+            required
+          />
+          <button
+            type="button"
+            class="btn ghost"
+            [attr.aria-pressed]="showPassword()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            (click)="toggleShowPassword()"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+      <button
+        type="submit"
+        class="btn primary block"
+        [disabled]="submitting()"
+        [attr.aria-busy]="submitting()"
+      >
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+      @if (error()) {
+        <p class="error-line" role="alert">{{ error() }}</p>
+      }
+    </form>
+  </div>
+</main>

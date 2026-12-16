@@ -1,0 +1,35 @@
+@if (open()) {
+  <div class="modal" role="presentation" (click)="onBackdrop($event)">
+    <div
+      class="modal-box small"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      tabindex="-1"
+      [appDialog]="open()"
+      (dialogClose)="close.emit()"
+    >
+      <div class="modal-head">
+        <h2 id="confirm-title">{{ title() }}</h2>
+        <button type="button" class="btn ghost icon-btn" aria-label="Close" (click)="close.emit()">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>{{ body() }}</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" (click)="close.emit()" data-autofocus>Cancel</button>
+        <button
+          type="button"
+          class="btn primary"
+          (click)="onConfirm()"
+          [disabled]="isBusy()"
+          [attr.aria-busy]="isBusy()"
+        >
+          {{ isBusy() ? 'Deleting…' : confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

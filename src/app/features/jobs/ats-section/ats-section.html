@@ -1,0 +1,69 @@
+<app-card title="Match score">
+  <button
+    cardActions
+    type="button"
+    class="btn"
+    (click)="run.emit()"
+    [disabled]="loading()"
+    [attr.aria-busy]="loading()"
+  >
+    @if (loading()) {
+      <span class="spinner" aria-hidden="true"></span>
+    }
+    {{ loading() ? 'Checking…' : atsResult() ? 'Re-run' : 'Run ATS check' }}
+  </button>
+
+  @if (error()) {
+    <p class="error-line" role="alert">
+      ATS check failed: {{ error() }}
+      <button type="button" class="link-btn" (click)="run.emit()">Try again</button>
+    </p>
+  }
+  @if (atsResult(); as result) {
+    <app-ats-score-card [result]="result" [prevScore]="prevScore()" />
+  } @else if (loading()) {
+    <div>
+      <span class="skeleton score-skeleton" style="display: block"></span>
+      <div class="bullet"></div>
+    </div>
+  } @else {
+    <p class="muted">
+      No match score yet. Run an ATS check to compare your resume with this posting.
+    </p>
+  }
+
+  @for (id of [jobId()]; track id) {
+    <app-pdf-parse-check [jobId]="id" />
+  }
+
+  @if (atsResult()) {
+    <details class="disclosure">
+      <summary>Use the gaps when tailoring</summary>
+      <div class="disclosure-body">
+        <label class="field-label">
+          <span>Extra instructions <span class="hint">(optional)</span></span>
+          <textarea
+            class="control"
+            rows="2"
+            placeholder="e.g. keep it formal, leave the Skills section alone"
+            [ngModel]="extra()"
+            (ngModelChange)="extra.set($event)"
+          ></textarea>
+        </label>
+        <div>
+          <button
+            type="button"
+            class="btn"
+            (click)="apply()"
+            [disabled]="nothingToApply() || tailoring()"
+          >
+            Tailor with these gaps
+          </button>
+        </div>
+        @if (nothingToApply()) {
+          <p class="muted">The last check found no missing keywords or suggestions.</p>
+        }
+      </div>
+    </details>
+  }
+</app-card>

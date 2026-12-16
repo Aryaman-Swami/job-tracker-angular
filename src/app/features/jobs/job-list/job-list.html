@@ -1,0 +1,73 @@
+@if (loading()) {
+  <div class="job-scroll" aria-busy="true">
+    <div class="day-head"><span>Loading jobs…</span></div>
+    <ul class="job-items">
+      @for (i of skeletonRows; track i) {
+        <li>
+          <div class="job-row is-skeleton" aria-hidden="true">
+            <span class="job-line">
+              <span class="skeleton" style="width: 140px"></span>
+              <span class="skeleton" style="width: 48px; margin-left: auto"></span>
+            </span>
+            <span class="job-line"><span class="skeleton" style="width: 180px"></span></span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+} @else if (error()) {
+  <div class="job-scroll">
+    <div class="list-state">
+      <p class="error-line" role="alert">
+        Couldn't load jobs.
+        @if (lastLoaded(); as t) {
+          Last loaded {{ t | date: 'h:mm a' }}.
+        }
+        <button type="button" class="link-btn" (click)="retry.emit()">Retry</button>
+      </p>
+    </div>
+  </div>
+} @else {
+  <div class="job-scroll" [appFlip]="flipIds()">
+    @if (!sorted().length) {
+      <div class="list-state">
+        <div class="empty">{{ emptyText() }}</div>
+      </div>
+    }
+    @for (group of groups(); track group.key) {
+      <section [attr.aria-label]="group.key">
+        <div class="day-head">
+          <span>{{ group.key }}</span><span class="num">{{ group.items.length }}</span>
+        </div>
+        <ul class="job-items">
+          @for (job of group.items; track job.id) {
+            <li [attr.data-flip]="job.id">
+              <app-job-card
+                [job]="job"
+                [selected]="job.id === selectedJobId()"
+                [tailoring]="tailoringIds().has(job.id)"
+                (select)="select.emit($event)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (hasMore()) {
+      <div class="list-foot">
+        <button
+          type="button"
+          class="btn block"
+          [disabled]="loadingMore()"
+          [attr.aria-busy]="loadingMore()"
+          (click)="loadMore.emit()"
+        >
+          {{ loadingMore() ? 'Loading…' : 'Load 3 more days' }}
+        </button>
+      </div>
+    }
+    @if (!hasMore() && sorted().length > 0) {
+      <div class="list-end">All loaded jobs shown</div>
+    }
+  </div>
+}

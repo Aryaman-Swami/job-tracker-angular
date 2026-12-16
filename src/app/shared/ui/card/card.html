@@ -1,0 +1,24 @@
+<section class="panel {{ className() }}" [class.collapsed]="!expanded()">
+  <div class="card-head">
+    <div class="card-title-group">
+      @if (collapsible()) {
+        <button
+          type="button"
+          class="card-toggle"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="bodyId"
+          (click)="toggle()"
+        >
+          {{ title() }}
+        </button>
+      } @else {
+        <h3>{{ title() }}</h3>
+      }
+      <ng-content select="[cardBadge]" />
+    </div>
+    <div class="actions"><ng-content select="[cardActions]" /></div>
+  </div>
+  @if (expanded()) {
+    <div class="card-body" [id]="bodyId"><ng-content /></div>
+  }
+</section>

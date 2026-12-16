@@ -1,0 +1,8 @@
+dist
+coverage
+.angular
+node_modules
+package-lock.json
+public/sw.js
+public/fonts
+*.min.*

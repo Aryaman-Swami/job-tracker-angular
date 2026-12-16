@@ -1,0 +1,55 @@
+<app-card title="Tailored resume">
+  @if (latex() && !tailoring()) {
+    <ng-container ngProjectAs="[cardActions]">
+      <button type="button" class="btn ghost" (click)="copy()" aria-live="polite">
+        {{ copyLabel() }}
+      </button>
+      <button
+        type="button"
+        class="btn"
+        (click)="generatePdf.emit(latex()!)"
+        [disabled]="pdfBusy()"
+        [attr.aria-busy]="pdfBusy()"
+      >
+        @if (pdfBusy()) {
+          <span class="spinner" aria-hidden="true"></span>
+        }
+        {{ pdfBusy() ? 'Building PDF…' : 'Generate PDF' }}
+      </button>
+    </ng-container>
+  }
+
+  @if (tailoring()) {
+    <p class="job-busy" role="status">
+      <span class="spinner" aria-hidden="true"></span>Tailoring your resume for {{ company() }}…
+    </p>
+  }
+  @if (error() && !tailoring()) {
+    <p class="error-line" role="alert">
+      Tailoring failed: {{ error() }}
+      <button type="button" class="link-btn" (click)="retry.emit()">Try again</button>
+    </p>
+  }
+  @if (pdfError()) {
+    <p class="error-line" role="alert">{{ pdfError() }}</p>
+  }
+  @if (!latex() && !tailoring() && !error()) {
+    <p class="muted">Not tailored yet. Tailor resume rewrites your base resume for this posting.</p>
+  }
+  @if (latex() && !tailoring()) {
+    @if (skillsMatch()?.length) {
+      <div>
+        <div class="kw-title">Key skills matched</div>
+        <div class="chips">
+          @for (s of skillsMatch(); track $index) {
+            <span class="chip">{{ s }}</span>
+          }
+        </div>
+      </div>
+    }
+    @if (note()) {
+      <p class="notice">{{ note() }}</p>
+    }
+    <pre class="well-text code">{{ latex() }}</pre>
+  }
+</app-card>

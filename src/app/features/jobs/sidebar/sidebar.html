@@ -1,0 +1,86 @@
+@if (!sheet()) {
+  <div class="brand">
+    <app-mark />
+    <div>
+      <div class="brand-name">Job Tracker</div>
+      <div class="brand-scope">Personal workspace</div>
+    </div>
+  </div>
+}
+
+<nav
+  class="nav"
+  aria-label="Views"
+  #ind="appIndicator"
+  appIndicator='[aria-current="page"]'
+  [indicatorDep]="view()"
+>
+  @if (ind.rect(); as pill) {
+    <span
+      class="nav-pill"
+      aria-hidden="true"
+      [style.transform]="'translateY(' + (pill.y + 6) + 'px)'"
+    ></span>
+  }
+  @for (v of views; track v.id) {
+    <a
+      [href]="v.href"
+      class="nav-item"
+      [attr.aria-current]="view() === v.id ? 'page' : null"
+      (click)="navigate.emit(v.id)"
+    >
+      <span>{{ v.label }}</span>
+      @if (v.id === 'scraped' && toAsk() > 0) {
+        <span class="nav-count">To ask {{ toAsk() }}</span>
+      }
+    </a>
+  }
+  <a href="#/resume" class="nav-item" (click)="resume.emit()"><span>Base resume</span></a>
+</nav>
+
+<div class="group-label">Filters</div>
+<label class="switch-row">
+  <span>Needs a referral</span>
+  <input
+    type="checkbox"
+    role="switch"
+    class="switch"
+    [checked]="needsReferral()"
+    [attr.aria-checked]="needsReferral()"
+    (change)="toggleNeedsReferral.emit()"
+  />
+</label>
+
+<div class="sidebar-foot">
+  <label class="switch-row">
+    <span>Dark theme</span>
+    <input
+      type="checkbox"
+      role="switch"
+      class="switch"
+      [checked]="theme.theme() === 'dark'"
+      [attr.aria-checked]="theme.theme() === 'dark'"
+      (change)="theme.toggle()"
+    />
+  </label>
+  <button
+    type="button"
+    class="nav-item"
+    [disabled]="syncState() === 'busy'"
+    [attr.aria-busy]="syncState() === 'busy'"
+    (click)="sync.emit()"
+  >
+    <span>{{ syncText(syncState()) }}</span>
+    @if (syncState() === 'busy') {
+      <span class="spinner" aria-hidden="true"></span>
+    }
+  </button>
+  @if (lastSynced(); as t) {
+    @if (syncState() !== 'busy') {
+      <div class="sync-stamp" [class.failed]="syncState() === 'failed'">
+        Last synced {{ t | date: 'h:mm a' }}
+      </div>
+    }
+  }
+  <button type="button" class="nav-item" (click)="logout.emit()"><span>Log out</span></button>
+</div>

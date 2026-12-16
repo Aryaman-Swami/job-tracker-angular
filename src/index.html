@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Job Tracker</title>
+    <base href="/" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#f2f4f7" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark')
+            t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = t;
+          if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#0e1116';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Job Tracker" />
+    <link rel="preload" href="fonts/Geist-Variable.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

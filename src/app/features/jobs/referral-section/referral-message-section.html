@@ -1,0 +1,12 @@
+<app-card title="Referral message" [collapsible]="true" [defaultOpen]="!!job().needs_referral">
+  @if (job().needs_referral) {
+    <span cardBadge class="pill warn">Needed</span>
+  }
+  <button cardActions type="button" class="btn" (click)="copy()" aria-live="polite">
+    {{ copyLabel() }}
+  </button>
+  <pre class="well-text">{{ text() }}</pre>
+  @if (job().status === 'to_ask') {
+    <div><button type="button" class="btn" (click)="markAsked.emit()">Mark as asked</button></div>
+  }
+</app-card>

@@ -1,0 +1,73 @@
+@if (open()) {
+  <div class="modal" role="presentation" (click)="onBackdrop($event)">
+    <div
+      class="modal-box wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-title"
+      tabindex="-1"
+      [appDialog]="open()"
+      (dialogClose)="close.emit()"
+    >
+      <div class="modal-head">
+        <div>
+          <h2 id="resume-title">Base resume</h2>
+          <p class="sub">
+            The LaTeX every tailored version starts from. Edit \resumeEmail near the top to switch
+            address.
+          </p>
+        </div>
+        <button type="button" class="btn ghost icon-btn" aria-label="Close" (click)="close.emit()">
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <label for="resume-text" class="sr-only">Base resume LaTeX</label>
+        <textarea
+          id="resume-text"
+          class="control code resume-text"
+          rows="18"
+          spellcheck="false"
+          [formControl]="content"
+          [placeholder]="
+            loading()
+              ? 'Loading your resume…'
+              : 'No resume saved yet. Paste your LaTeX source to start.'
+          "
+          [readOnly]="loading()"
+          [attr.aria-busy]="loading()"
+          data-autofocus
+        ></textarea>
+        @if (error()) {
+          <p class="error-line" role="alert" style="margin-top: 12px">{{ error() }}</p>
+        }
+      </div>
+      <div class="modal-foot">
+        <button
+          type="button"
+          class="btn left"
+          (click)="makePdf()"
+          [disabled]="!hasContent() || pdfBusy()"
+          [attr.aria-busy]="pdfBusy()"
+        >
+          @if (pdfBusy()) {
+            <span class="spinner" aria-hidden="true"></span>
+          }
+          {{ pdfBusy() ? 'Building PDF…' : 'Generate PDF' }}
+        </button>
+        <button type="button" class="btn" (click)="close.emit()">Close</button>
+        <button
+          type="button"
+          class="btn primary"
+          (click)="save()"
+          [disabled]="saveState() === 'saving' || loading()"
+          aria-live="polite"
+        >
+          {{
+            saveState() === 'saving' ? 'Saving…' : saveState() === 'saved' ? 'Saved' : 'Save resume'
+          }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,184 @@
+<div class="app">
+  <aside class="sidebar" aria-label="Job Tracker">
+    <app-sidebar
+      [view]="store.view()"
+      [toAsk]="store.sidebarToAsk()"
+      [needsReferral]="store.needsReferral()"
+      [syncState]="store.syncState()"
+      [lastSynced]="store.lastSynced()"
+      (toggleNeedsReferral)="store.toggleNeedsReferral()"
+      (sync)="store.handleSync()"
+      (logout)="store.handleLogout()"
+    />
+  </aside>
+  <app-header
+    [addPrimary]="!store.selectedJob()"
+    [view]="store.view()"
+    [toAsk]="store.sidebarToAsk()"
+    [needsReferral]="store.needsReferral()"
+    [syncState]="store.syncState()"
+    [lastSynced]="store.lastSynced()"
+    (add)="store.openAddModal()"
+    (toggleNeedsReferral)="store.toggleNeedsReferral()"
+    (sync)="store.handleSync()"
+    (logout)="store.handleLogout()"
+  />
+
+  <main class="canvas">
+    <div class="page-head">
+      <div>
+        <h1>
+          {{ titles[store.view()] }}
+          @if (!store.loading() && !store.loadError()) {
+            <span class="h1-count">{{ store.allJobs().length }}</span>
+          }
+        </h1>
+        <div class="finding">
+          @let f = store.finding();
+          @switch (f.kind) {
+            @case ('loading') {
+              <span class="skeleton" aria-label="Loading"></span>
+            }
+            @case ('error') {
+              <span>Couldn't load jobs.</span>
+            }
+            @case ('stage') {
+              <span>{{ f.count }} {{ f.count === 1 ? 'job' : 'jobs' }} at {{ f.label }}.</span>
+              <button type="button" class="link-btn" (click)="store.setStatus('all')">
+                Show all stages
+              </button>
+            }
+            @case ('empty') {
+              <span>No jobs in the last {{ f.days }} days.</span>
+            }
+            @case ('nothing-to-ask') {
+              <span>Nothing left to ask a referral for in these {{ f.count }} jobs.</span>
+            }
+            @case ('to-ask') {
+              <span>
+                {{ f.count }} {{ f.count === 1 ? 'job is' : 'jobs are' }} still to ask for a
+                referral
+                @if (f.age) {
+                  , the oldest posted {{ f.age === 'Just now' ? 'just now' : f.age + ' ago' }}
+                }
+                .
+              </span>
+              <button type="button" class="link-btn" (click)="store.setStatus('to_ask')">
+                Show them
+              </button>
+            }
+          }
+          @if (store.needsReferral()) {
+            <span class="filter-chip"
+              >Needs a referral
+              <button
+                type="button"
+                class="link-btn"
+                aria-label="Clear the needs a referral filter"
+                (click)="store.clearNeedsReferral()"
+              >
+                Clear
+              </button>
+            </span>
+          }
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn add-job"
+        [class.primary]="!store.selectedJob()"
+        (click)="store.openAddModal()"
+      >
+        Add job
+      </button>
+    </div>
+
+    @if (store.isFixture) {
+      <p class="notice">Sample data. Start the backend to see your own jobs.</p>
+    }
+
+    <app-pipeline-strip
+      [jobs]="store.allJobs()"
+      [status]="store.status()"
+      [loading]="store.loading()"
+      [error]="store.loadError()"
+      (statusChange)="store.setStatus($event)"
+    />
+
+    <div class="workspace">
+      <section class="panel list-card" aria-label="Jobs">
+        <app-toolbar
+          [search]="store.searchRaw()"
+          (searchChange)="store.searchRaw.set($event)"
+          [sort]="store.sort()"
+          (sortChange)="store.sort.set($event)"
+          [count]="store.allJobs().length"
+          [loading]="store.loading()"
+        />
+        <app-job-list
+          [jobs]="store.allJobs()"
+          [sort]="store.sort()"
+          [loading]="store.loading()"
+          [error]="store.loadError()"
+          [lastLoaded]="store.lastLoaded()"
+          [emptyText]="store.emptyText()"
+          [hasMore]="store.hasMore()"
+          [loadingMore]="store.loadingMore()"
+          [selectedJobId]="store.selectedJobId()"
+          [tailoringIds]="store.tailoringIds()"
+          (retry)="store.retryLoad()"
+          (loadMore)="store.loadMore()"
+          (select)="onSelect($event)"
+        />
+      </section>
+
+      <app-detail-panel
+        [job]="store.selectedJob()"
+        [overlay]="store.overlayDetail()"
+        [tailoring]="store.selectedTailoring()"
+        [tailorError]="store.selectedTailorError()"
+        (close)="store.handleCloseDetail()"
+        (jobUpdated)="onJobUpdated($event)"
+        (tailor)="onTailor($event)"
+        (openPdfPreview)="onOpenPdfPreview($event)"
+        (edit)="store.openEditModal($event)"
+        (delete)="store.requestDelete($event)"
+        (statusChange)="onStatusChange($event)"
+      />
+    </div>
+  </main>
+
+  <app-job-form-modal
+    [open]="store.jobModalOpen()"
+    [job]="store.editingJob()"
+    [allJobs]="store.allJobs()"
+    (close)="store.closeJobModal()"
+    (submit)="store.handleJobSubmit($event)"
+  />
+
+  <app-resume-modal
+    [open]="store.resumeModalOpen()"
+    (close)="store.closeResume()"
+    (generatePdf)="onPdfGenerated($event)"
+  />
+
+  <app-pdf-preview-modal
+    [open]="!!store.pdfPreview()"
+    [pdfBlob]="store.pdfPreview()?.blob"
+    [initialLatex]="store.pdfPreview()?.latex"
+    [filename]="store.pdfPreview()?.filename"
+    [jobId]="store.pdfPreview()?.jobId"
+    [company]="store.pdfPreview()?.company"
+    (close)="store.closePdfPreview()"
+    (saved)="store.handlePdfSaved($event)"
+  />
+
+  <app-confirm-dialog
+    [open]="!!store.confirmJob()"
+    [title]="store.confirmJob() ? 'Delete ' + store.confirmJob()!.company + '?' : ''"
+    body="This removes the job, its match score and its tailored resume. It cannot be undone."
+    confirmLabel="Delete job"
+    (confirm)="store.handleDeleteJob()"
+    (close)="store.cancelDelete()"
+  />
+</div>
