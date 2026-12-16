@@ -9,7 +9,7 @@ COPY . .
 RUN npm run build:prod
 
 # ---- runtime stage (non-root, listens on 8080) ----
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 # API_UPSTREAM is the backend origin (no trailing slash). It is substituted
 # into nginx.conf by the image's /docker-entrypoint.d envsubst step.
 ENV API_UPSTREAM=https://job-tracker-g8bx.onrender.com \
