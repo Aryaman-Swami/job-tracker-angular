@@ -45,7 +45,7 @@
     "prettier": "^3.8.1",
     "source-map-explorer": "^2.5.3",
     "typescript": "~6.0.2",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.0.0"
   },
   "description": "Angular 22 (zoneless, signals) job application tracker",
